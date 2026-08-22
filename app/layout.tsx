@@ -1,29 +1,64 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+
+/**
+ * Fonts are self-hosted via Fontsource rather than fetched from Google.
+ * That means no third-party request on page load, no build-time dependency on
+ * fonts.googleapis.com, and nothing leaking visitor IPs to Google - which
+ * matters for an audience that cares about privacy.
+ */
+import "@fontsource-variable/fraunces"
+import "@fontsource-variable/fraunces/wght-italic.css"
+import "@fontsource-variable/space-grotesk"
+import "@fontsource/ibm-plex-mono/400.css"
+import "@fontsource/ibm-plex-mono/500.css"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import Starfield from "@/components/site/Starfield"
+import Nav from "@/components/site/Nav"
+import Footer from "@/components/site/Footer"
+import { SITE } from "@/lib/site"
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'})
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: `${SITE.name} — Creator management that earns your trust`,
+    template: `%s — ${SITE.name}`,
+  },
+  description: SITE.description,
+  openGraph: {
+    title: `${SITE.name} — Creator management that earns your trust`,
+    description: SITE.description,
+    url: SITE.url,
+    siteName: SITE.name,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE.name} — Creator management that earns your trust`,
+    description: SITE.description,
+  },
+  robots: { index: true, follow: true },
+}
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+export const viewport: Viewport = {
+  themeColor: "#05060f",
+  colorScheme: "dark",
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
-    >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+    <html lang="en">
+      <body className="antialiased">
+        {/* Mounted once here, so the starfield sits behind every route. */}
+        <Starfield />
+
+        <Nav />
+
+        <main id="main" className="relative">
+          {children}
+        </main>
+
+        <Footer />
       </body>
     </html>
   )
