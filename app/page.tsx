@@ -404,7 +404,7 @@ export default function HomePage() {
         <Reveal>
           <p className="mt-8 text-center font-mono text-[0.7rem] text-faint">
             Replace the placeholder quotes and names above with real, approved testimonials before
-            launch.
+            launch
           </p>
         </Reveal>
       </Section>
