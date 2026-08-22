@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { applicationsCollection, type ApplicationDoc } from "@/lib/mongodb"
+import { applicationsCollection, diagnose, DIAGNOSIS_HINTS, type ApplicationDoc } from "@/lib/mongodb"
 import { validate, ALL_FIELDS, HONEYPOT_FIELD, type FormValues } from "@/lib/validation"
 
 export const runtime = "nodejs"
@@ -105,9 +105,26 @@ export async function POST(req: Request) {
       )
     }
 
-    console.error("[apply] submission failed:", error)
+    // Classify without ever echoing the driver's message: it can contain the
+    // full connection string, password included.
+    const diagnosis = diagnose(error)
+
+    console.error(
+      `[apply] submission failed (${diagnosis}):`,
+      error instanceof Error ? error.message : error,
+    )
+    console.error(`[apply] fix: ${DIAGNOSIS_HINTS[diagnosis]}`)
+
     return NextResponse.json(
-      { ok: false, message: "Something went wrong on our end. Please try again in a moment." },
+      {
+        ok: false,
+        message: "Something went wrong on our end. Please try again in a moment.",
+        // Short, non-sensitive code so you can tell configuration problems
+        // apart from real outages in the browser's Network tab.
+        code: diagnosis,
+        // Full explanation only outside production.
+        ...(process.env.NODE_ENV !== "production" ? { fix: DIAGNOSIS_HINTS[diagnosis] } : {}),
+      },
       { status: 500 },
     )
   }
