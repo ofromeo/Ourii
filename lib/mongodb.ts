@@ -141,12 +141,28 @@ export function diagnose(error: unknown): DbDiagnosis {
   if (error instanceof MongoConfigError) return "not_configured"
 
   const message = error instanceof Error ? error.message : String(error)
+  const name = error instanceof Error ? error.name : ""
+
+  // Parse errors are identified by the class name as much as the text - the
+  // driver's messages ("URI malformed", "Password contains unescaped
+  // characters") share no common keyword.
+  if (
+    name === "MongoParseError" ||
+    name === "MongoInvalidArgumentError" ||
+    /Invalid scheme|Invalid connection string|MongoParseError|URI malformed|unescaped characters|cannot have port number|option .* is not supported/i.test(
+      message,
+    )
+  ) {
+    return "bad_uri"
+  }
 
   if (/bad auth|Authentication failed|AuthenticationFailed/i.test(message)) return "auth_failed"
   if (/querySrv|ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(message)) return "dns_failed"
-  if (/Invalid scheme|MongoParseError|Invalid connection string/i.test(message)) return "bad_uri"
   if (/not authorized|Unauthorized/i.test(message)) return "no_permission"
   if (
+    name === "MongoServerSelectionError" ||
+    name === "MongoNetworkError" ||
+    name === "MongoNetworkTimeoutError" ||
     /timed out|ETIMEDOUT|ECONNREFUSED|ECONNRESET|ServerSelectionError|connection.*closed|whitelist|not allowed to connect/i.test(
       message,
     )
@@ -154,6 +170,94 @@ export function diagnose(error: unknown): DbDiagnosis {
     return "unreachable"
   }
   return "unknown"
+}
+
+/**
+ * Strips credentials out of an error message so it can safely be shown in a
+ * response. Driver errors sometimes embed the whole connection string.
+ */
+export function redact(error: unknown): string {
+  let message = error instanceof Error ? error.message : String(error)
+
+  // Strongest guarantee first: if the real password appears anywhere in the
+  // message, remove that exact string. Handles passwords containing "@",
+  // which defeat pattern matching.
+  const uri = process.env.MONGODB_URI
+  if (uri) {
+    const schemeEnd = uri.indexOf("://")
+    if (schemeEnd !== -1) {
+      const afterScheme = uri.slice(schemeEnd + 3)
+      const lastAt = afterScheme.lastIndexOf("@")
+      if (lastAt !== -1) {
+        const userinfo = afterScheme.slice(0, lastAt)
+        const firstColon = userinfo.indexOf(":")
+        const password = firstColon === -1 ? "" : userinfo.slice(firstColon + 1)
+        if (password.length > 2) {
+          message = message.split(password).join("***")
+        }
+      }
+    }
+  }
+
+  // Then the general patterns. Both are greedy up to the LAST "@" in a run of
+  // non-whitespace, so a password containing "@" is still fully covered.
+  message = message.replace(/\/\/[^\s]*@/g, "//***:***@")
+  message = message.replace(/[A-Za-z0-9._%-]+:[^\s]+@/g, "***:***@")
+
+  return message.slice(0, 400)
+}
+
+/**
+ * Describes the SHAPE of the connection string without revealing it.
+ * This is what pins down a "works locally, fails in production" mismatch:
+ * the value pasted into a hosting dashboard often picks up quotes, whitespace
+ * or a truncation that the local file never had.
+ */
+export function inspectUriShape(): Record<string, unknown> | null {
+  const uri = process.env.MONGODB_URI
+  if (!uri) return null
+
+  const trimmed = uri.trim()
+  const quoted =
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+
+  const shape: Record<string, unknown> = {
+    length: uri.length,
+    scheme: /^mongodb(\+srv)?:\/\//i.test(trimmed)
+      ? trimmed.slice(0, trimmed.indexOf("://"))
+      : "MISSING - value does not start with mongodb:// or mongodb+srv://",
+    wrappedInQuotes: quoted,
+    hasLeadingOrTrailingWhitespace: uri !== trimmed,
+    hasInternalWhitespace: /\s/.test(trimmed),
+    hasNewline: /[\r\n]/.test(uri),
+  }
+
+  const schemeEnd = trimmed.indexOf("://")
+  if (schemeEnd !== -1) {
+    const afterScheme = trimmed.slice(schemeEnd + 3)
+    const lastAt = afterScheme.lastIndexOf("@")
+
+    if (lastAt !== -1) {
+      const userinfo = afterScheme.slice(0, lastAt)
+      const firstColon = userinfo.indexOf(":")
+      const password = firstColon === -1 ? "" : userinfo.slice(firstColon + 1)
+
+      shape.usernameLength = firstColon === -1 ? userinfo.length : firstColon
+      shape.passwordLength = password.length
+      // The characters, not the password. This is the usual culprit.
+      shape.passwordCharsNeedingEncoding = [
+        ...new Set([...password].filter((c) => "@:/?#[] ".includes(c))),
+      ]
+      shape.passwordHasLonedPercent = /%(?![0-9A-Fa-f]{2})/.test(password)
+      shape.host = afterScheme.slice(lastAt + 1).split("/")[0].split("?")[0]
+    } else {
+      shape.credentials = "MISSING - no user:password@ found"
+      shape.host = afterScheme.split("/")[0].split("?")[0]
+    }
+  }
+
+  return shape
 }
 
 /** Plain-English fix for each diagnosis. Safe to show to the site owner. */
@@ -167,7 +271,7 @@ export const DIAGNOSIS_HINTS: Record<DbDiagnosis, string> = {
   unreachable:
     "Reached the network but the cluster did not answer. In Atlas > Network Access, confirm 0.0.0.0/0 shows as Active, not Pending. Also check the cluster is not paused.",
   bad_uri:
-    "MONGODB_URI is malformed. Copy it fresh from Atlas > Connect > Drivers and replace only the <password> portion.",
+    "MONGODB_URI is malformed and never reached the network. Usual causes: the value was pasted WITH surrounding quotes, or the password contains characters that must be percent-encoded (@ = %40, / = %2F, : = %3A, # = %23). See uriShape below for which applies.",
   no_permission:
     "Connected, but this database user cannot write. In Atlas > Database Access, give the user 'Read and write to any database'.",
   unknown: "Unrecognised database error. Check the Vercel runtime logs for the full message.",

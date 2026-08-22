@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getDb, diagnose, DIAGNOSIS_HINTS } from "@/lib/mongodb"
+import { getDb, diagnose, redact, inspectUriShape, DIAGNOSIS_HINTS } from "@/lib/mongodb"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -76,8 +76,19 @@ export async function GET() {
         ok: false,
         env,
         missing,
-        database: { connected: false, diagnosis, latencyMs: Date.now() - started },
+        database: {
+          connected: false,
+          diagnosis,
+          latencyMs: Date.now() - started,
+          // Credentials are stripped from this before it leaves the server.
+          error: redact(error),
+          errorName: error instanceof Error ? error.name : typeof error,
+        },
         fix: DIAGNOSIS_HINTS[diagnosis],
+        // Describes the shape of MONGODB_URI without revealing it. This is
+        // what identifies a value that got mangled on its way into the
+        // hosting dashboard.
+        uriShape: inspectUriShape(),
       },
       { status: 503 },
     )
