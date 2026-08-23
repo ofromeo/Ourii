@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
+import Logo from "@/components/site/Logo"
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -62,15 +63,12 @@ export default function Nav() {
           className="mx-auto flex h-18 max-w-6xl items-center justify-between px-5 sm:px-8"
           aria-label="Main"
         >
-          <Link href="/" className="group flex items-center gap-2.5">
-            <span className="relative flex h-8 w-8 items-center justify-center">
-              <span className="absolute inset-0 rounded-full bg-linear-to-br from-rose to-violet opacity-90 transition group-hover:opacity-100" />
-              <span className="absolute inset-0 rounded-full bg-linear-to-br from-rose to-violet opacity-40 blur-md transition group-hover:opacity-70" />
-              <span className="font-display relative text-[0.95rem] font-semibold text-white">
-                O
-              </span>
-            </span>
-            <span className="font-display text-xl tracking-tight text-ink">Ourii</span>
+          <Link
+            href="/"
+            aria-label="Ourii home"
+            className="transition-opacity hover:opacity-85"
+          >
+            <Logo size={32} idSuffix="nav" />
           </Link>
 
           <ul className="hidden items-center gap-1 md:flex">

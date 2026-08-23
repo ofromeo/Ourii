@@ -16,11 +16,11 @@ export default function PrivacyPage() {
         </Eyebrow>
         <h1 className="font-display display-lg mt-5 font-light text-ink">Privacy policy</h1>
 
-        <div className="mt-6 rounded-xl border border-gold/30 bg-gold/8 p-5 text-sm leading-relaxed text-ink/90">
+        {/* <div className="mt-6 rounded-xl border border-gold/30 bg-gold/8 p-5 text-sm leading-relaxed text-ink/90">
           <strong className="text-gold">Template — needs review.</strong> This is a starting point
           written to match how the site actually works. Have a lawyer in your jurisdiction check it
           before you launch, especially if you take applications from the UK or EU.
-        </div>
+        </div> */}
 
         <div className="mt-10 space-y-8 leading-relaxed text-muted">
           <section>

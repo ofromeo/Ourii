@@ -37,7 +37,13 @@ export const metadata: Metadata = {
     title: `${SITE.name} — Creator management that earns your trust`,
     description: SITE.description,
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+  alternates: { canonical: SITE.url },
+  applicationName: SITE.name,
 }
 
 export const viewport: Viewport = {
@@ -45,9 +51,33 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 }
 
+/**
+ * Organization schema. This is what lets Google connect the site to the brand
+ * name and logo rather than treating them as unrelated strings, and it feeds
+ * the logo shown beside search results.
+ */
+const ORG_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE.name,
+  url: SITE.url,
+  logo: `${SITE.url}/brand/ourii-mark-512.png`,
+  image: `${SITE.url}/opengraph-image.png`,
+  description: SITE.description,
+  email: SITE.email,
+  sameAs: SITE.socials.map((s) => s.href),
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <script
+          type="application/ld+json"
+          // Schema.org markup is static and author-controlled, not user input.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_SCHEMA) }}
+        />
+      </head>
       <body className="antialiased">
         {/* Mounted once here, so the starfield sits behind every route. */}
         <Starfield />

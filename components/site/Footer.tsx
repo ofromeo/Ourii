@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Logo from "@/components/site/Logo"
 import { SITE } from "@/lib/site"
 
 const COLUMNS = [
@@ -28,14 +29,8 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
         <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
           <div>
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="relative flex h-8 w-8 items-center justify-center">
-                <span className="absolute inset-0 rounded-full bg-linear-to-br from-rose to-violet" />
-                <span className="font-display relative text-[0.95rem] font-semibold text-white">
-                  O
-                </span>
-              </span>
-              <span className="font-display text-xl text-ink">Ourii</span>
+            <Link href="/" aria-label="Ourii home">
+              <Logo size={32} idSuffix="footer" />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
               A creator management agency built on plain contracts, dedicated managers, and

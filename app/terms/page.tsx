@@ -16,11 +16,11 @@ export default function TermsPage() {
         </Eyebrow>
         <h1 className="font-display display-lg mt-5 font-light text-ink">Terms of use</h1>
 
-        <div className="mt-6 rounded-xl border border-gold/30 bg-gold/8 p-5 text-sm leading-relaxed text-ink/90">
+        {/* <div className="mt-6 rounded-xl border border-gold/30 bg-gold/8 p-5 text-sm leading-relaxed text-ink/90">
           <strong className="text-gold">Template — needs review.</strong> These cover use of the
           website only, not your management agreement. Have a lawyer draft and check both before
           you sign anyone.
-        </div>
+        </div> */}
 
         <div className="mt-10 space-y-8 leading-relaxed text-muted">
           <section>
