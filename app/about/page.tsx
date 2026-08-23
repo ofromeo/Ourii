@@ -78,6 +78,8 @@ export default function AboutPage() {
           <Reveal>
             <ImageSlot
               label="Team or workspace photo"
+              src="/images/owner.jpg"
+              alt="The Ourii team at work"
               hint="Your team at work, your office, or a clean brand shot. Something that shows real people."
               size="1200 x 1000"
               filename="about-team.jpg"
@@ -189,17 +191,19 @@ export default function AboutPage() {
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { file: "team-1.jpg", role: "Founder", name: "Name" },
-            { file: "team-2.jpg", role: "Head of growth", name: "Name" },
-            { file: "team-3.jpg", role: "Creator manager", name: "Name" },
+            { src: "/images/golfing.jpg", role: "Founder", name: "Isaiah" },
+            { src: "/images/HOG.png", role: "Head of growth", name: "Cairo" },
+            { src: "/images/CM.png", role: "Creator manager", name: "Trey" },
           ].map((member, i) => (
-            <Reveal key={member.file} delay={i * 90}>
+            <Reveal key={member.src} delay={i * 90}>
               <div className="glass card-hover overflow-hidden rounded-[var(--radius-card)]">
                 <ImageSlot
                   label={`${member.role} portrait`}
+                  src={member.src}
+                  alt={`${member.name}, ${member.role} at Ourii`}
                   hint="Clean headshot against a plain background works best."
                   size="800 x 800"
-                  filename={member.file}
+                  filename={member.src}
                   aspect="aspect-square"
                   className="rounded-none border-0 border-b border-white/8"
                 />
