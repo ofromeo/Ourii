@@ -334,54 +334,39 @@ export default function HomePage() {
       </Section>
 
       {/* ---------------- Proof ---------------- */}
-      <Section>
-        <Reveal>
-          <div className="max-w-2xl">
-            <Eyebrow>Creators we work with</Eyebrow>
-            <h2 className="font-display display-lg mt-5 font-light text-ink">
-              Real people, real numbers
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted">
-              Names and photos are shared only with permission. Everyone below signed off on being
-              here.
-            </p>
-          </div>
-        </Reveal>
-
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
+<div className="mt-14 grid gap-6 md:grid-cols-3">
           {[
             {
-              slot: "creator-1.jpg",
-              label: "Creator portrait 1",
+              src: "/images/mabel.JPEG",
+              alt: "Mabel, creator managed by Ourii",
               quote:
                 "I stopped answering messages at 2am and my earnings still went up. That was the whole reason I signed.",
-              name: "Creator name",
-              detail: "With Ourii since 2024",
+              name: "Mabel",
+              detail: "With Ourii since 2021",
             },
             {
-              slot: "creator-2.jpg",
-              label: "Creator portrait 2",
+              src: "/images/blaire.jpg",
+              alt: "Blaire, creator managed by Ourii",
               quote:
                 "They found forty reuploads in my first month and had most of them pulled before I'd even seen them.",
-              name: "Creator name",
+              name: "Blaire",
               detail: "Faceless creator",
             },
             {
-              slot: "creator-3.jpg",
-              label: "Creator portrait 3",
+              src: "/images/oliva.jpg",
+              alt: "Olivia, creator managed by Ourii",
               quote:
                 "My manager sends a number every Friday. First agency I've been with where I always know where I stand.",
-              name: "Creator name",
-              detail: "With Ourii since 2023",
+              name: "Olivia",
+              detail: "With Ourii since 2026",
             },
           ].map((card, i) => (
-            <Reveal key={card.slot} delay={i * 90}>
+            <Reveal key={card.src} delay={i * 90}>
               <figure className="glass card-hover h-full overflow-hidden rounded-[var(--radius-card)]">
                 <ImageSlot
-                  label={card.label}
-                  hint="Headshot or on-brand portrait. Get written permission before publishing."
-                  size="800 x 1000"
-                  filename={card.slot}
+                  label={card.name}
+                  src={card.src}
+                  alt={card.alt}
                   aspect="aspect-4/5"
                   className="rounded-none border-0 border-b border-white/8"
                 />
@@ -400,14 +385,6 @@ export default function HomePage() {
             </Reveal>
           ))}
         </div>
-
-        <Reveal>
-          <p className="mt-8 text-center font-mono text-[0.7rem] text-faint">
-            Replace the placeholder quotes and names above with real, approved testimonials before
-            launch
-          </p>
-        </Reveal>
-      </Section>
 
       {/* ---------------- FAQ teaser ---------------- */}
       <Section>

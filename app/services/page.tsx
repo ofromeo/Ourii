@@ -16,8 +16,17 @@ interface Service {
   lead: string
   body: string[]
   deliverables: string[]
-  image: { label: string; hint: string; filename: string }
+  image: { label: string
+    hint: string
+    filename: string
+    /** Set this to show a real photo. Path is relative to /public. */
+    src?: string
+    alt?: string
+    /** Use "contain" for screenshots so nothing gets cropped off. */
+    fit?: "cover" | "contain" }
 }
+
+
 
 const SERVICES: Service[] = [
   {
@@ -38,7 +47,10 @@ const SERVICES: Service[] = [
     image: {
       label: "Growth dashboard or analytics",
       hint: "A screenshot of real (anonymised) growth data, or a clean brand graphic.",
-      filename: "service-growth.jpg",
+      filename: "proof.png",
+      src: "/images/proof.png",
+      alt: "Creator earnings statement showing 30-day growth",
+      fit: "contain",
     },
   },
   {
@@ -60,6 +72,9 @@ const SERVICES: Service[] = [
       label: "Manager at work",
       hint: "Someone from your team working, or a clean workspace shot.",
       filename: "service-management.jpg",
+      src: "/images/slide33.jpg",
+      alt: "Creator earnings statement showing 30-day growth",
+      fit: "contain",
     },
   },
   {
@@ -81,6 +96,9 @@ const SERVICES: Service[] = [
       label: "Content planning or shoot",
       hint: "A behind-the-scenes shot, a planning board, or a content calendar.",
       filename: "service-content.jpg",
+      src: "/images/slide20.jpg",
+      alt: "Creator earnings statement showing 30-day growth",
+      fit: "contain",
     },
   },
   {
@@ -102,6 +120,9 @@ const SERVICES: Service[] = [
       label: "Protection or security visual",
       hint: "An abstract brand graphic works well here — this section doesn't need a photo of a person.",
       filename: "service-protection.jpg",
+      src: "/images/slide12.jpg",
+      alt: "Creator earnings statement showing 30-day growth",
+      fit: "contain",
     },
   },
 ]
@@ -155,6 +176,8 @@ export default function ServicesPage() {
                 hint={service.image.hint}
                 size="1200 x 1000"
                 filename={service.image.filename}
+                src={service.image.src}
+                alt={service.image.alt}
                 aspect="aspect-6/5"
               />
             </Reveal>
