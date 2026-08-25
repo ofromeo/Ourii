@@ -65,7 +65,7 @@ export const SITE = {
   tagline: "The agency that achieves greatness",
   description:
     "Ourii is a creator management agency. Dedicated managers, plain-English contracts, and growth you can audit. Applications reviewed within 48 hours.",
-  url: "https://ourii.vercel.app",
+  url: "https://ourii.us",
 
   email: "hello@ourii.com",
 
